@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galaxia 💜</title>
+
+<!-- Fuente caligráfica -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: black;
+  width: 100%;
+  height: 100%;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+.mensaje {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  top: 40%;
+  font-family: 'Great Vibes', cursive;
+  font-size: 5em;
+  color: white;
+  z-index: 3;
+  text-shadow:
+    0 0 10px #ffffff,
+    0 0 25px #c77dff,
+    0 0 50px #9d4edd,
+    0 0 100px #6a00f4;
+  animation: brillo 3s infinite alternate ease-in-out;
+}
+
+@keyframes brillo {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.lyrics {
+  position: absolute;
+  bottom: 120px;
+  width: 100%;
+  text-align: center;
+  font-size: 1.5em;
+  color: white;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.boton {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 15px 30px;
+  background: #6a00f4;
+  border: none;
+  border-radius: 30px;
+  font-size: 1.2em;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 0 25px #9d4edd;
+  z-index: 4;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="galaxia"></canvas>
+
+<div class="mensaje">Solo disfruta Woods</div>
+<div id="lyrics" class="lyrics"></div>
+
+<button class="boton" onclick="iniciar()">Comenzar ✨</button>
+
+<audio id="musica">
+  <source src="lunas.mp3.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const canvas = document.getElementById("galaxia");
+const ctx = canvas.getContext("2d");
+
+function ajustarCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+ajustarCanvas();
+window.addEventListener("resize", ajustarCanvas);
+
+let estrellas = [];
+let centroX, centroY;
+
+function crearGalaxia() {
+  estrellas = [];
+  centroX = canvas.width / 2;
+  centroY = canvas.height / 2;
+
+  for (let i = 0; i < 1500; i++) {
+    let angulo = Math.random() * Math.PI * 2;
+    let radio = Math.random() * (canvas.width / 2);
+    estrellas.push({
+      angulo: angulo,
+      radio: radio,
+      velocidad: 0.0005 + Math.random() * 0.0007,
+      tamaño: Math.random() * 2 + 0.5
+    });
+  }
+}
+
+crearGalaxia();
+
+function dibujarGalaxia() {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Núcleo brillante grande
+  let gradiente = ctx.createRadialGradient(
+    centroX, centroY, 0,
+    centroX, centroY, canvas.width / 3
+  );
+  gradiente.addColorStop(0, "rgba(220,180,255,0.9)");
+  gradiente.addColorStop(0.4, "rgba(140,80,255,0.5)");
+  gradiente.addColorStop(1, "rgba(0,0,0,0)");
+
+  ctx.fillStyle = gradiente;
+  ctx.beginPath();
+  ctx.arc(centroX, centroY, canvas.width / 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  estrellas.forEach(e => {
+    let x = centroX + Math.cos(e.angulo) * e.radio;
+    let y = centroY + Math.sin(e.angulo) * e.radio;
+
+    ctx.beginPath();
+    ctx.arc(x, y, e.tamaño, 0, Math.PI * 2);
+    ctx.fillStyle = "white";
+    ctx.fill();
+
+    e.angulo += e.velocidad;
+  });
+
+  requestAnimationFrame(dibujarGalaxia);
+}
+
+dibujarGalaxia();
+
+const audio = document.getElementById("musica");
+const lyricsDiv = document.getElementById("lyrics");
+
+const lyrics = [
+  { time: 31, text: "Entiendo, que no puedo suplicarle una vez más" },
+  { time: 39, text: "Pero nada se detiene, solo vivo para ti." },
+  { time: 47, text: "Dame solo un beso que me alcance hasta morir" },
+  { time: 55, text: "Como un vicio que me duele, quiero mirarte a los ojos" },
+  { time: 64, text: "" },
+    { time: 79, text: "Y cuando, te me acercas, se acelera mi motor" },
+  { time: 87, text: "Me da fiebre, me hago fuego y me vuelvo a consumir" },
+  { time: 95, text: "Dame solo un beso que me alcance hasta morir" },
+  { time: 103, text: "Como un vicio que me duele, quiero mirarte a los ojos" },
+  { time: 112, text: "" },
+  { time: 120, text: "Luna, no me abandones más" },
+     { time: 126, text: "Que tiendo a recuperarme en la cuna de tus cráteres" },
+  { time: 136, text: "Silencio, se abre la tierra" },
+  { time: 146, text: "Y se alzan los mares al compás del volcán" },
+  { time: 150, text: "" },
+  { time: 167, text: "Y cuando, te me acercas, se acelera mi motor" },
+  { time: 175, text: "Me da fiebre, me hago fuego y me vuelvo a consumir" },
+  { time: 183, text: "Dame solo un beso que me alcance hasta morir" },
+  { time: 191, text: "Como un vicio que me duele, quiero mirarte a los ojos" },
+  { time: 200, text: "" },
+  { time: 201, text: "Luna, no me abandones más" },
+  { time: 208, text: "Que tiendo a recuperarme en la cuna de tus cráteres" },
+  { time: 218, text: "Silencio, se abre la tierra" },
+  { time: 224, text: "Y se alzan los mares al compás del volcán" },
+  { time: 233, text: "" },
+  { time: 251, text: "Luna" },
+  { time: 255, text: "" },
+  { time: 257, text: "Luna" },
+  { time: 259, text: "" },
+  { time: 268, text: "Espero que te haya gustado <3" },
+];
+
+
+
+audio.ontimeupdate = () => {
+  const currentTime = audio.currentTime;
+
+  for (let i = 0; i < lyrics.length; i++) {
+    if (
+      currentTime >= lyrics[i].time &&
+      (i === lyrics.length - 1 || currentTime < lyrics[i + 1].time)
+    ) {
+      lyricsDiv.textContent = lyrics[i].text;
+      lyricsDiv.style.opacity = 1;
+    }
+  }
+};
+
+function iniciar() {
+  audio.play();
+  document.querySelector(".boton").style.display = "none";
+}
+</script>
+
+</body>
+</html>
